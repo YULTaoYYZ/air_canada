@@ -1,0 +1,1549 @@
+Model: gpt-4.1-mini
+
+--- SYSTEM PROMPT ---
+You are an expert AI coding assistant helping to generate or modify a small Node.js or TypeScript codebase based on OpenSpec-style requirements. When you receive specs and project context, you should propose a concrete but minimal set of files to create.
+
+You MUST respond with a single JSON object inside a ```json fenced code block.
+The JSON MUST have the shape:
+{ "files": [ { "path": "relative/path/from/project/root.ext", "content": "file contents as a string" } ] }
+- Use POSIX-style paths ("src/index.ts", "README.md", etc.).
+- Keep the number of files <= 12 and prioritize the most important pieces.
+- For code files, generate complete, runnable examples (no ellipses like ...).
+
+
+--- USER PROMPT (includes local spec + global OpenSpec excerpts) ---
+The project has just been generated at this path on disk:
+D:\code-generation-platform\air_canada
+
+Below is the local specification context for this project (if any). Use it to decide what small application, scripts, or helpers to build. If specs are empty or missing, create a tiny but coherent scaffold (README + 1–3 source files).
+
+```markdown
+# Spec Tutorial for Automating Daily Flight Email Notifications  
+航班邮件每日自动通知规格说明教程
+
+---
+
+## 1. What is a Spec? 什么是规格说明？
+
+A **Spec** (Specification) is a clear, structured document that defines *what* an AI code generation platform should build or automate. It describes the desired functionality, data sources, workflows, and outputs in a formal way that the platform can understand and act upon.
+
+> **Important:**  
+> - A Spec is **NOT** a README or user manual.  
+> - It is **NOT** API documentation like Swagger/OpenAPI.  
+> - It is **NOT** detailed implementation code, but a high-level description with enough detail for code generation.
+
+---
+
+## 2. When to Write a Spec? 何时编写规格说明？
+
+Write a Spec when you want to:  
+- Automate a recurring task (e.g., daily email notifications).  
+- Integrate data from external sources (e.g., flight schedules).  
+- Generate code automatically to avoid manual programming.  
+- Define clear inputs, processing logic, and outputs for an AI platform.
+
+**Example scenario:**  
+You want to send daily emails with Air Canada flight times from Montreal to New York, without writing the full code yourself.
+
+---
+
+## 3. Standard Structure of a Good Spec 优秀规格说明的标准结构
+
+A well-written Spec usually contains the following sections:
+
+| Section               | Description (描述)                                      |
+|-----------------------|-------------------------------------------------------|
+| **Title**             | Clear name of the task or automation                   |
+| **Overview**          | Brief summary of what the Spec achieves                 |
+| **Data Source**       | Details about APIs or data used (e.g., flight schedule)|
+| **Data Query**        | How to extract or filter relevant data                  |
+| **Processing Logic**  | How to format or transform the data                      |
+| **Output Format**     | Email or report template, including localization        |
+| **Scheduling**        | When and how often the task runs                         |
+| **Assumptions**       | Any prerequisites or environment notes                   |
+| **Example Output**    | Sample of the final output (e.g., email content)         |
+
+---
+
+## 4. Concrete Example: Daily Air Canada Flight Email Spec 实例示范
+
+Below is a simplified Spec snippet for automating daily emails about Air Canada flights from Montreal to New York.
+
+### 4.1 Title & Overview 标题与概述
+
+```yaml
+title: Daily Air Canada Flight Schedule Email  
+overview: |
+  Automatically send an email every day with today's Air Canada flight departure and arrival times  
+  from Montreal (YUL) to New York (JFK). The email content is in Chinese.
+```
+
+### 4.2 Data Source 数据源定义
+
+```yaml
+data_source:
+  name: FlightScheduleAPI
+  description: Public or internal API providing flight schedules for Air Canada
+  endpoint: https://api.example.com/flights
+  auth: Bearer <API_TOKEN>  # Assumes user has API access
+```
+
+### 4.3 Data Query 查询航班数据
+
+```yaml
+query:
+  airline: "Air Canada"
+  from_airport: "YUL"  # Montreal
+  to_airport: "JFK"    # New York
+  date: "{{today}}"     # Dynamic date placeholder
+```
+
+### 4.4 Processing Logic 处理逻辑
+
+```yaml
+processing:
+  - filter flights by airline and route
+  - extract departure_time and arrival_time
+  - format times in local timezone
+```
+
+### 4.5 Output Format: Email Template 邮件模板
+
+```yaml
+email:
+  subject: "今日加拿大航空航班信息 - 蒙特利尔至纽约"
+  body: |
+    亲爱的用户，您好！
+
+    以下是今天（{{today}}）加拿大航空从蒙特利尔（YUL）飞往纽约（JFK）的航班时间：
+
+    {% for flight in flights %}
+    航班号: {{flight.number}}  
+    出发时间: {{flight.departure_time}}  
+    到达时间: {{flight.arrival_time}}  
+
+    {% endfor %}
+
+    祝您旅途愉快！
+```
+
+### 4.6 Scheduling 调度设置
+
+```yaml
+schedule:
+  frequency: daily
+  time: "08:00"  # 8 AM local time
+  timezone: "America/Toronto"
+```
+
+### 4.7 Assumptions 假设
+
+- FlightScheduleAPI is accessible and provides up-to-date data.  
+- Email service is configured with valid SMTP or platform email integration.  
+- User understands basic placeholders like `{{today}}`.
+
+---
+
+## 5. Spec Review Checklist 规格说明审核清单
+
+Before submitting your Spec, verify:
+
+- [ ] Title clearly reflects the task.  
+- [ ] Overview succinctly explains the goal.  
+- [ ] Data source is specified with endpoint and auth details.  
+- [ ] Query parameters correctly filter the needed data.  
+- [ ] Processing steps are logically ordered and clear.  
+- [ ] Email template includes subject and localized body.  
+- [ ] Scheduling details specify frequency, time, and timezone.  
+- [ ] Assumptions and prerequisites are explicitly stated.  
+- [ ] Example output matches the user’s language preference (Chinese).  
+- [ ] No implementation code or API key secrets are included.  
+- [ ] Spec uses platform-supported syntax and placeholders.
+
+---
+
+## 6. How the AI Code-Generation Platform Uses This Spec 平台如何使用规格说明
+
+1. **Parse the Spec:** The platform reads the structured Spec YAML or JSON.  
+2. **Generate Data Connectors:** It creates code to connect to the flight schedule API using the provided endpoint and auth.  
+3. **Build Query Logic:** It implements filtering and extraction based on query parameters.  
+4. **Format Output:** It generates code to produce the email body using the template and localization.  
+5. **Setup Scheduling:** It configures the platform’s scheduler to run the task daily at the specified time.  
+6. **Send Email:** It integrates with the configured email service to send the formatted email automatically.  
+
+> This process dramatically reduces manual coding effort and ensures consistent, repeatable automation.
+
+---
+
+## Appendix: Sample Final Email Example 最终邮件示例
+
+```
+今日加拿大航空航班信息 - 蒙特利尔至纽约
+
+亲爱的用户，您好！
+
+以下是今天（2024-06-10）加拿大航空从蒙特利尔（YUL）飞往纽约（JFK）的航班时间：
+
+航班号: AC123  
+出发时间: 08:30  
+到达时间: 10:45  
+
+航班号: AC456  
+出发时间: 14:00  
+到达时间: 16:15  
+
+祝您旅途愉快！
+```
+
+---
+
+## 7. Summary 总结
+
+Writing a good Spec is key to unlocking automated code generation for tasks like daily flight email notifications. Follow the structure, be clear and concise, and include examples and assumptions. Your Spec becomes the blueprint the AI platform uses to generate reliable, localized automation code.
+
+---
+
+*Happy Spec Writing!*  
+*祝您编写规格说明顺利！*
+```
+
+---
+
+The following are relevant global OpenSpec excerpts from the platform library. You MUST obey these requirements (auth/logging/email and other capabilities) when designing files:
+
+### [email-flight-info] Excerpt (score=0.720)
+# Daily Flight Information Email Specification
+
+## 1. Spec Title / 规范标题
+
+- **Capability Name**: `email-flight-info`
+- **Spec Version**: `v1.0.0`
+- **Last Updated**: `2025-11-19`
+- **Owner**: `flight-experience`
+
+---
+
+## 2. Context / 背景
+
+- **System Context**
+  - 系统每天根据最新航班信息（例如从外部 Flight API 或内部数据库）为用户生成一封「航班信息汇总邮件」。  
+  - 典型场景：从 Montreal (YUL) 到 New York JFK (JFK) 的每日航班信息通知，也可扩展到其它航线。
+
+- **User / Actor**
+  - **Traveler / 旅客**：订阅某条或多条航线的每日飞行信息。  
+  - **Operations / 运营**：希望通过邮件为旅客提供统一风格、清晰易读的航班列表和注意事项。
+
+- **Problem Statement**
+  - 如果各项目自己拼邮件，很容易出现风格割裂、字段不一致的问题；  
+  - 需要一份统一的「航班信息邮件规范」，指导模板渲染与内容生成（包括后续 LLM 生成邮件正文）。
+
+---
+
+## 3. Goals / 目标
+
+- **G1**: 为「航班信息汇总邮件」定义统一的结构和内容规范。  
+- **G2**: 明确邮件标题、正文段落、航班列表格式与注意事项。  
+- **G3**: 提供示例邮件片段，方便后续生成器模仿写作风格。
+
+---
+
+## 4. Non-goals / 非目标
+
+- **NG1**: 本规范不覆盖订票功能，仅关注信息展示。  
+- **NG2**: 不规定具体邮件发送基础设施（SMTP / SendGrid / SES 等）。  
+
+---
+
+## 5. Requirements / 功能需求
+
+### 5.1 Functional Requirements
+
+- **R1**: 系统必须基于当日或次日的航班数据生成一封邮件，包含 **航班列表 / 时间 / 航空公司 / 航站楼 / 登机口（如有）**。  
+- **R2**: 邮件必须包含「航线信息」摘要，如 `Montreal (YUL) → New York (JFK)` 和日期。  
+- **R3**: 邮件必须包含「注意事项」段落，包括值机建议、安检时间建议、行李政策提示等。  
+- **R4**: 邮件结尾必须包含「退改规则或帮助链接」，例如：`查看完整退改规则`、`联系客服`。  
+- **R5**: 邮件内容需支持英文为主，允许插入少量本地语言注释（如简体中文），但风格需统一且正式友好。
+
+### 5.2 Non-functional Requirements
+
+- **NFR1**: 邮件整体长度控制在 **200–600 词**，避免太长。  
+- **NFR2**: 关键字段（出发时间/登机口等）应使用清晰、一致的格式（如 24 小时制 + 时区）。  
+
+---
+
+## 6. API / Interfaces
+
+### 6.1 Email Generation API
+
+#### 6.1.1 `POST /emails/flight-info/generate`
+
+- **Summary**: 为指定日期和航线生成航班信息邮件草稿（HTML + text）。  
+- **Request Body**:
+  - `route`: object – 航线信息
+    - `fromAirportCode`: `string` – 出发机场 IATA 代码，例如 `"YUL"`  
+    - `fromCity`: `string` – 出发城市名称，例如 `"Montreal"`  
+    - `toAirportCode`: `string` – 到达机场 IATA 代码，例如 `"JFK"`  
+    - `toCity`: `string` – 到达城市名称，例如 `"New York"`  
+  - `date`: `string` – 航班日期（ISO8601 日期，YYYY-MM-DD，使用出发地时区）。  
+  - `flights`: `Flight[]` – 航班数组（见数据模型）。  
+  - `language`: `string` – 语言代码（默认 `"en"`）。  
+- **Response (200)**:
+  - `subject`: `string` – 邮件标题。  
+  - `htmlBody`: `string` – HTML 格式正文。  
+  - `textBody`: `string` – 纯文本正文。  
+
+---
+
+## 7. Data Model / 数据模型
+
+### 7.1 Entities
+
+#### 7.1.1 `Flight`
+
+| 字段名          | 类型    | 必填 | 说明                                     |
+| --------------- | ------- | ---- | ---------------------------------------- |
+| `flightNumber`  | string  | Y    | 航班号，例如 `"AC789"`                   |
+| `airline`       | string  | Y    | 航空公司名称或简称，例如 `"Air Canada"`  |
+| `departureTime` | string  | Y    | 出发时间（ISO8601，含时区）             |
+| `arrivalTime`   | string  | Y    | 到达时间（ISO8601，含时区）             |
+| `departureTerminal` | string | N | 出发航站楼，例如 `"Terminal 2"`         |
+| `departureGate` | string  | N    | 登机口，例如 `"A12"`                     |
+| `status`        | string  | N    | 状态：`on-time` / `delayed` / `cancelled` |
+| `remarks`       | string  | N    | 备注信息（可选，例如延误原因）          |
+
+### 7.2 Relations
+
+- 一封邮件对应某一天、某条航线的多个 `Flight` 实例。  
+
+---
+
+## 8. UX / Flow
+
+### 8.1 Daily Email Generation Flow
+
+1. 系统每天在预定时间（例如当地时间 08:00）从 Flight API 或数据库拉取当天的航班数据。  
+2. 对于每条订阅记录（例如用户订阅了 `YUL → JFK` 航线），筛选出相关航班列表。  
+3. 调用 `POST /emails/flight-info/generate`，生成邮件草稿（subject + html/text body）。  
+4. 邮件发送服务根据草稿向用户发送邮件，并记录发送结果。  
+
+---
+
+## 9. Constraints / 约束
+
+- **Security**
+  - 邮件中不得包含敏感个人信息（如护照号、完整信用卡号），只展示与行程相关的信息。  
+- **Performance**
+  - 生成邮件的 API 必须在 1 秒内返回结果（不含外部 Flight API 调用）。  
+- **Tech Stack**
+  - 邮件正文建议使用 HTML + inline CSS，兼容主流客户端（Gmail / Outlook / Apple Mail）。  
+
+---
+
+## 10. Examples / 示例
+
+### 10.1 Example Subject
+
+```text
+[Daily Flights] Montreal (YUL) → New York (JFK) – 2025-11-20
+```
+
+### 10.2 Example Email Snippet (Text)
+
+```text
+Hi there,
+
+Here is your daily flight summary for Montreal (YUL) → New York (JFK) on 2025-11-20.
+
+Flights:
+- AC789  Air Canada   Dep 09:15 (YUL)  Arr 10:45 (JFK)   Terminal 2  Gate A12  Status: On time
+- DL123  Delta        Dep 13:30 (YUL)  Arr 15:05 (JFK)   Terminal 3  Gate B05  Status: Delayed (approx. 20 min)
+
+Please arrive at the airport at least 2 hours before departure for check-in and security.
+
+For baggage rules and change/cancellation policy, please visit:
+https://example.com/air-canada/yul-jfk/rules
+
+Safe travels,
+Your Flight Info Assistant
+```
+
+### 10.3 Example Email Snippet (HTML)
+
+```html
+<p>Hi there,</p>
+<p>Here is your daily flight summary for <strong>Montreal (YUL) → New York (JFK)</strong> on <strong>2025-11-20</strong>.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Flight</th><th>Airline</th><th>Departure</th><th>Arrival</th><th>Terminal</th><th>Gate</th><th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AC789</td><td>Air Canada</td><td>09:15 (YUL)</td><td>10:45 (JFK)</td><td>2</td><td>A12</td><td>On time</td>
+    </tr>
+  </tbody>
+</table>
+<p>Please arrive at the airport at least 2 hours before departure for check-in and security.</p>
+<p>For baggage rules and change/cancellation policy, please visit
+  <a href="https://example.com/air-canada/yul-jfk/rules">this page</a>.
+</p>
+<p>Safe travels,<br/>Your Flight Info Assistant</p>
+```
+
+---
+
+## 11. Acceptance Criteria / 验收标准
+
+- **AC1**: 给定一组 `Flight` 数据，生成的邮件包含清晰的航线信息、日期和航班列表。  
+- **AC2**: 邮件中包含「注意事项」段落和退改/帮助链接。  
+- **AC3**: 对于 `YUL → JFK` 的示例航班数据，人工审查邮件内容可直接用于生产。  
+
+---
+
+## 12. Author Checklist / 写作自检清单
+
+- [x] 是否清楚描述了邮件标题、结构和必要字段？  
+- [x] 是否定义了 Flight 数据模型与字段含义？  
+- [x] 是否提供了至少一个文本和一个 HTML 示例片段？  
+- [x] 是否明确了安全与隐私方面的约束？
+
+### [logging] Excerpt (score=0.529)
+# Backend Logging Standard for Generated Services
+
+## 1. Spec Title / 规范标题
+
+- **Capability Name**: `logging`
+- **Spec Version**: `v1.0.0`
+- **Last Updated**: `2025-11-19`
+- **Owner**: `platform-observability`
+
+---
+
+## 2. Context / 背景
+
+- **System Context**
+  - Code Generation Platform 会生成多个后端服务（Node.js / Python 等），需要统一的日志格式和行为，便于集中检索和告警。
+  - 日志最终会被收集到集中式系统（如 ELK、Datadog、Cloud Logging 等）。
+
+- **User / Actor**
+  - 后端开发和 SRE，需要通过日志排查问题。
+  - 安全和合规团队，需要审计用户行为和异常登录等事件。
+
+- **Problem Statement**
+  - 不同服务使用不同日志库和格式，很难在日志平台里做统一查询。
+  - 缺乏 Trace ID / Request ID 等字段，导致跨服务追踪困难。
+
+---
+
+## 3. Goals / 目标
+
+- **G1**: 定义一套统一的日志字段与级别规范。
+- **G2**: 提供标准中间件 / 拦截器模板，自动记录 HTTP 请求日志。
+- **G3**: 确保日志既适合人类阅读，也适合机器解析（JSON 结构化日志）。
+
+---
+
+## 4. Non-goals / 非目标
+
+- **NG1**: 不规定具体日志收集/集中化方案（如具体用哪个 SaaS 或自建 ELK）。  
+- **NG2**: 不覆盖前端和移动端日志，仅针对后端服务。
+
+---
+
+## 5. Requirements / 功能需求
+
+### 5.1 Functional Requirements
+
+- **R1**: 所有后端服务必须使用 **结构化 JSON 日志格式** 输出到 `stdout`。
+- **R2**: 每条日志记录必须包含以下字段：
+  - `timestamp`（ISO8601）
+  - `level`（见日志级别）
+  - `message`
+  - `traceId`
+  - `requestId`
+  - `spanId`（如有）
+  - `service`（服务名）
+  - `environment`（例如 dev / staging / prod）
+  - 对于请求日志，还必须包含：`method`, `path`, `status`, `durationMs`, `userId`（如登录用户）
+- **R3**: 必须提供一个标准的 HTTP 日志中间件 / 拦截器，在请求完成后输出一条访问日志。
+- **R4**: 错误日志必须包含 `error.name`、`error.message`、`error.stack`（在非生产环境或受控条件下），避免泄露敏感信息。
+
+### 5.2 Non-functional Requirements
+
+- **NFR1**: 打日志的开销不能显著影响请求延迟（中间件逻辑必须简单，重 CPU 工作应异步处理）。  
+- **NFR2**: 日志量应可配置，支持关闭 debug 级别或降低采样。
+
+---
+
+## 6. API / Interfaces
+
+### 6.1 Logging API（应用级）
+
+> 不限制具体日志库实现，但生成代码应提供统一的日志接口封装。
+
+- `logger.debug(context, message, fields?)`
+- `logger.info(context, message, fields?)`
+- `logger.warn(context, message, fields?)`
+- `logger.error(context, message, fields?)`
+
+其中 `context` 至少包含 `traceId`、`requestId`、`service` 等信息。
+
+### 6.2 HTTP Middleware Interface（伪代码）
+
+```ts
+// Node.js / Express 风格伪代码
+function requestLogger(req, res, next) {
+  const start = Date.now();
+  const traceId = req.headers['x-trace-id'] || generateTraceId();
+  const requestId = generateRequestId();
+
+  res.on('finish', () => {
+    const durationMs = Date.now() - start;
+    logger.info(
+      { traceId, requestId, service: process.env.SERVICE_NAME },
+      'http_request',
+      {
+        method: req.method,
+        path: req.path,
+        status: res.statusCode,
+        durationMs,
+        userId: req.user?.id || null,
+      }
+    );
+  });
+
+  // 将 traceId / requestId 注入到 req 对象或上下文中
+  req.traceId = traceId;
+  req.requestId = requestId;
+  next();
+}
+```
+
+---
+
+## 7. Data Model / 数据模型
+
+### 7.1 Log Entry
+
+| 字段名        | 类型    | 必填 | 说明                                      |
+| ------------- | ------- | ---- | ----------------------------------------- |
+| `timestamp`   | string  | Y    | ISO8601 时间                              |
+| `level`       | string  | Y    | 日志级别：`debug/info/warn/error`        |
+| `message`     | string  | Y    | 简短说明，例如 `http_request`            |
+| `traceId`     | string  | Y    | Trace ID                                  |
+| `requestId`   | string  | Y    | 每个请求生成的 ID                         |
+| `spanId`      | string  | N    | 若使用链路追踪，可附带 Span ID           |
+| `service`     | string  | Y    | 服务名，如 `air_canada-api`              |
+| `environment` | string  | Y    | 环境，如 `dev/staging/prod`              |
+| `method`      | string  | N    | HTTP 方法                                 |
+| `path`        | string  | N    | HTTP 路径                                 |
+| `status`      | number  | N    | HTTP 状态码                               |
+| `durationMs`  | number  | N    | 请求耗时（毫秒）                          |
+| `userId`      | string  | N    | 登录用户 ID（如有）                       |
+| `error`       | object  | N    | 错误信息，包含 `name`、`message`、`stack` |
+
+---
+
+## 8. UX / Flow
+
+> 对于日志而言，主要流程是「请求进入 → 中间件记录 → 错误处理记录」。
+
+### 8.1 Request Logging Flow
+
+1. 每个 HTTP 请求到达服务时，首先经过 `requestLogger` 中间件。  
+2. 中间件生成或提取 `traceId` 与 `requestId` 并注入上下文。  
+3. 请求结束时，中间件计算耗时 `durationMs` 并写入一条 `info` 级别日志。  
+
+### 8.2 Error Logging Flow
+
+1. 业务代码在捕获异常时，调用 `logger.error(context, 'error_handled', { error })`。  
+2. 未捕获异常由全局错误处理器记录，并以统一格式返回给客户端。  
+
+---
+
+## 9. Constraints / 约束
+
+- **Security**
+  - 日志中不得记录明文密码、完整信用卡号、个人敏感信息。必要时应做脱敏处理。  
+- **Performance**
+  - 在高 QPS 服务中，日志采样/限流应可配置，以防止 IO 瓶颈。  
+- **Tech Stack**
+  - 推荐使用支持 JSON 输出的日志库（如 pino / winston / structlog 等），生成器可根据目标语言选择合适实现。
+
+---
+
+## 10. Examples / 示例
+
+### 10.1 Example Request Log
+
+```json
+{
+  "timestamp": "2025-11-19T10:00:00.123Z",
+  "level": "info",
+  "message": "http_request",
+  "traceId": "trc_01HXYZ...",
+  "requestId": "req_01HXYZ...",
+  "service": "air_canada-api",
+  "environment": "prod",
+  "method": "GET",
+  "path": "/flights",
+  "status": 200,
+  "durationMs": 42,
+  "userId": "user_123"
+}
+```
+
+### 10.2 Example Error Log
+
+```json
+{
+  "timestamp": "2025-11-19T10:00:01.000Z",
+  "level": "error",
+  "message": "error_handled",
+  "traceId": "trc_01HXYZ...",
+  "requestId": "req_01HXYZ...",
+  "service": "air_canada-api",
+  "environment": "prod",
+  "error": {
+    "name": "ValidationError",
+    "message": "invalid flight code",
+    "stack": "ValidationError: invalid flight code\n    at ..."
+  }
+}
+```
+
+---
+
+## 11. Acceptance Criteria / 验收标准
+
+- **AC1**: 所有生成的后端服务都能输出 JSON 结构化日志，字段至少包括 `timestamp`、`level`、`message`、`traceId`、`requestId`、`service`。  
+- **AC2**: HTTP 请求完成后，日志中能正确反映 `method`、`path`、`status`、`durationMs`。  
+- **AC3**: 发生错误时，日志中包含错误名称和消息，且未记录敏感信息。  
+
+---
+
+## 12. Author Checklist / 写作自检清单
+
+- [x] 日志字段是否覆盖了 Trace / Request / Service / User 等关键信息？  
+- [x] 是否定义了日志级别和使用规范？  
+- [x] 是否给出了中间件伪代码示例？  
+- [x] 是否包含请求日志和错误日志的示例？
+
+### [auth] Excerpt (score=0.506)
+# JWT Authentication for Backend / BFF Services
+
+## 1. Spec Title / 规范标题
+
+- **Capability Name**: `auth`
+- **Spec Version**: `v1.0.0`
+- **Last Updated**: `2025-11-19`
+- **Owner**: `backend-platform`
+
+---
+
+## 2. Context / 背景
+
+- **System Context**
+  - 本规范适用于 Code Generation Platform 生成的 **所有后端服务 / BFF 服务**，无论语言（Node.js / Python 等）如何实现。
+  - 服务通常对外提供 REST API 或 GraphQL API，需要统一的登录、会话管理与鉴权机制。
+
+- **User / Actor**
+  - **End User**：通过 Web / Mobile 前端登录的最终用户。
+  - **Service Clients**：需要代表用户调用后端 API 的前端应用或其他服务。
+
+- **Problem Statement**
+  - 目前不同项目各自实现登录，导致 token 结构不统一、刷新逻辑混乱、错误码不一致。
+  - 需要一套统一的 **Email/Password + JWT + Refresh Token** 规范，方便代码生成和跨项目复用中间件。
+
+---
+
+## 3. Goals / 目标
+
+- **G1**: 为所有生成的后端服务提供统一的 JWT 登录与刷新 token 规范。
+- **G2**: 提供标准的中间件 / guard 接口，便于框架封装和代码生成。
+- **G3**: 统一错误码与 HTTP 状态码，便于前端和监控系统处理。
+
+---
+
+## 4. Non-goals / 非目标
+
+- **NG1**: 不覆盖第三方 OAuth / SSO（Google / GitHub 登录）流程，只定义本地 Email/Password 登录。
+- **NG2**: 不规定用户注册 / 重置密码具体流程，这些可由上层业务规范单独定义。
+
+---
+
+## 5. Requirements / 功能需求
+
+### 5.1 Functional Requirements
+
+- **R1**: 系统必须支持通过 `email + password` 的方式登录，成功后返回 **access token + refresh token**。
+- **R2**: Access token 必须为短期有效（推荐 15 分钟），用于保护普通 API 调用。
+- **R3**: Refresh token 必须为长期有效（推荐 7～30 天），仅在专用接口 `POST /auth/refresh` 中使用。
+- **R4**: 系统必须提供统一的授权中间件 / guard，用于在受保护路由上验证 Access token 并注入当前用户。
+- **R5**: 用户主动登出时，系统必须使对应 refresh token 失效（例如加入黑名单或修改 token 版本号）。
+- **R6**: 所有与认证相关的错误必须使用统一错误码前缀 `AUTH_`，并返回 JSON 错误对象。
+
+### 5.2 Non-functional Requirements
+
+- **NFR1**: Access token 验证必须在 5ms 内完成（不含网络 IO），以免成为延迟瓶颈。
+- **NFR2**: Refresh token 存储和校验必须具备审计能力（记录签发与失效时间、IP）。
+
+---
+
+## 6. API / Interfaces
+
+### 6.1 HTTP APIs
+
+#### 6.1.1 `POST /auth/login`
+
+- **Summary**: 使用 email/password 登录，签发 access token 与 refresh token。
+- **Request Body**:
+  - `email`: `string` – 用户邮箱（小写、trim 后验证格式）。
+  - `password`: `string` – 明文密码，通过 HTTPS 传输，在服务端进行哈希校验。
+- **Response (200)**:
+  - `accessToken`: `string` – JWT 字符串，短期有效。
+  - `refreshToken`: `string` – JWT 或随机字符串，用于刷新 token。
+  - `expiresIn`: `number` – access token 的有效期（秒）。
+- **Error Responses**:
+  - `400` – `AUTH_INVALID_PAYLOAD` 请求体缺失或格式错误。
+  - `401` – `AUTH_INVALID_CREDENTIALS` 账号或密码错误。
+  - `429` – `AUTH_TOO_MANY_ATTEMPTS` 登录失败次数过多。
+
+#### 6.1.2 `POST /auth/refresh`
+
+- **Summary**: 使用 refresh token 获取新的 access token（以及可选新的 refresh token）。
+- **Request Body**:
+  - `refreshToken`: `string` – 之前签发的 refresh token。
+- **Response (200)**:
+  - `accessToken`: `string` – 新的 access token。
+  - `refreshToken`: `string` – （可选）新的 refresh token；如果不下发，客户端继续使用原 token。
+- **Error Responses**:
+  - `400` – `AUTH_INVALID_PAYLOAD`。
+  - `401` – `AUTH_INVALID_REFRESH_TOKEN` 无效 / 过期 / 已撤销。
+
+#### 6.1.3 `POST /auth/logout`
+
+- **Summary**: 撤销当前用户的 refresh token（以及相关会话）。
+- **Request Body**:
+  - `refreshToken`: `string` – 待失效的 refresh token（可选，如果从 cookie 中获取则可省略）。
+- **Response (200)**:
+  - `success`: `boolean` – 是否处理成功。
+- **Error Responses**:
+  - `400` – `AUTH_INVALID_PAYLOAD`。
+
+---
+
+## 7. Data Model / 数据模型
+
+### 7.1 Entities
+
+#### 7.1.1 `User`
+
+| 字段名     | 类型    | 必填 | 说明                  |
+| ---------- | ------- | ---- | --------------------- |
+| `id`       | string  | Y    | 用户唯一 ID           |
+| `email`    | string  | Y    | 登录邮箱              |
+| `passwordHash` | string | Y | 密码哈希，禁止明文存储 |
+| `status`   | string  | Y    | 账号状态（active / disabled / locked） |
+
+#### 7.1.2 `RefreshToken`
+
+| 字段名      | 类型    | 必填 | 说明                               |
+| ----------- | ------- | ---- | ---------------------------------- |
+| `id`        | string  | Y    | token ID（如使用随机字符串）       |
+| `userId`    | string  | Y    | 关联的 `User.id`                   |
+| `expiresAt` | datetime| Y    | 过期时间                           |
+| `revokedAt` | datetime| N    | 撤销时间                           |
+| `createdIp` | string  | N    | 签发时客户端 IP                    |
+| `userAgent` | string  | N    | 签发时 UA，用于审计                |
+
+### 7.2 Relations
+
+- 一个 `User` 可以拥有多个有效的 `RefreshToken`（例如不同设备）。
+
+---
+
+## 8. UX / Flow
+
+### 8.1 Login Flow
+
+1. 用户在前端输入 email/password，调用 `POST /auth/login`。
+2. 服务验证凭证，登录失败时返回 `401 AUTH_INVALID_CREDENTIALS`。
+3. 登录成功时返回 `{ accessToken, refreshToken, expiresIn }`，前端将 accessToken 放入内存或短期存储，refreshToken 放入 http-only cookie 或安全存储。
+
+### 8.2 Token Refresh Flow
+
+1. 前端在 access token 即将过期或收到 `401 AUTH_TOKEN_EXPIRED` 时调用 `POST /auth/refresh`。
+2. 服务校验 refresh token 是否有效且未撤销。
+3. 成功则返回新 access token（以及可选新 refresh token）。
+
+### 8.3 Logout Flow
+
+1. 前端调用 `POST /auth/logout` 携带 refresh token。
+2. 服务将对应 `RefreshToken` 标记为 revoked。
+3. 后续任何持有该 refresh token 的调用都必须返回 `401 AUTH_INVALID_REFRESH_TOKEN`。
+
+---
+
+## 9. Constraints / 约束
+
+- **Security**
+  - 所有认证接口必须通过 HTTPS 暴露。
+  - Access token 与 refresh token 不得在前端本地以明文存储在 `localStorage` 中（建议使用 cookie + http-only）。
+  - 必须有防暴力破解机制（例如登录失败计数 + 冻结）。
+- **Performance**
+  - 鉴权中间件必须是无状态或轻量级缓存；避免每个请求都访问数据库。
+- **Tech Stack**
+  - JWT 签名算法推荐 `HS256` 或 `RS256`；秘钥管理必须使用安全配置。
+
+---
+
+## 10. Examples / 示例
+
+### 10.1 Example Login Request/Response
+
+```http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "P@ssw0rd!"
+}
+```
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "rff_7fcf7b10-...",
+  "expiresIn": 900
+}
+```
+
+### 10.2 Example Error Response
+
+```json
+{
+  "code": "AUTH_INVALID_CREDENTIALS",
+  "message": "Invalid email or password"
+}
+```
+
+---
+
+## 11. Acceptance Criteria / 验收标准
+
+- **AC1**: 使用正确凭证调用 `POST /auth/login` 能获得 access + refresh token，并可用 access token 访问受保护路由。
+- **AC2**: 使用无效或过期 refresh token 调用 `POST /auth/refresh` 时返回 `401 AUTH_INVALID_REFRESH_TOKEN`。
+- **AC3**: 在登出后，原 refresh token 不再能刷新 access token。
+- **AC4**: 所有需要认证的路由均通过统一中间件 / guard 实现权限检查。
+
+---
+
+## 12. Author Checklist / 写作自检清单
+
+- [x] 明确了登录 / 刷新 / 登出三个主要流程及接口。  
+- [x] 指定了 access/refresh token 的有效期建议。  
+- [x] 定义了统一错误码前缀 `AUTH_` 及示例。  
+- [x] 给出了数据模型和典型请求/响应示例。
+
+### [api-endpoints] Excerpt (score=0.374)
+## API Endpoints Specification
+
+## Summary
+The platform provides comprehensive API endpoints for GitHub repository management, codebase generation, and Git operations.
+
+### Codebase Generation Operations
+
+#### GET /
+Serves the web interface for codebase generation with form inputs and real-time status updates.
+
+#### POST /generate-codebase
+Initiates codebase generation from a template with Claude AI processing (if available) and comprehensive validation.
+
+**Request:**
+```json
+{
+  "projectFolder": "string",
+  "repoName": "string", 
+  "repoDescription": "string (optional)",
+  "verboseLogging": "boolean (optional, default: false)"
+}
+```
+
+**Response:**
+```json
+{
+  "taskId": "string"
+}
+```
+
+#### GET /task-status/{taskId}
+Checks the status of a background codebase generation task.
+
+**Response:**
+```json
+{
+  "step": "string",
+  "message": "string",
+  "completed": "boolean",
+  "summary": "string (when completed)"
+}
+```
+
+#### POST /kill-process/{taskId}
+Terminates the process associated with a codebase generation task.
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string",
+  "pid": "integer"
+}
+```
+
+### Repository Operations
+
+#### POST /create-repo
+Creates a new GitHub repository using Personal Access Token authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "name": "string", 
+  "description": "string (optional)",
+  "isPrivate": "boolean (optional, default: false)"
+}
+```
+
+**Response:**
+```json
+{
+  "id": "integer",
+  "name": "string",
+  "html_url": "string"
+}
+```
+
+#### DELETE /delete-repo
+Deletes a GitHub repository using Personal Access Token authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "repo": "string"
+}
+```
+
+**Response:**
+Standard GitHub API response for repository deletion.
+
+### Branch Operations
+
+#### POST /create-branch
+Creates a new branch from a source branch in the specified repository using GitHub App authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "repo": "string", 
+  "branchName": "string",
+  "sourceBranch": "string (optional, default: 'main')"
+}
+```
+
+**Response:**
+```json
+{
+  "ref": "string",
+  "object": {
+    "sha": "string"
+  }
+}
+```
+
+### File Operations
+
+#### POST /add-file
+Adds or updates a file in the specified repository using GitHub App authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "repo": "string",
+  "filePath": "string",
+  "content": "string", 
+  "branch": "string (optional, default: 'main')",
+  "commitMessage": "string (optional, default: 'Add file via API')"
+}
+```
+
+**Response:**
+```json
+{
+  "content": {
+    "path": "string",
+    "sha": "string"
+  }
+}
+```
+
+### Commit Operations
+
+#### POST /commit
+Creates a commit with multiple file changes in the specified repository using GitHub App authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "repo": "string",
+  "commitMessage": "string",
+  "files": [
+    {
+      "path": "string",
+      "content": "string"
+    }
+  ],
+  "branch": "string (optional, default: 'main')",
+  "parentBranch": "string (optional, default: 'main')"
+}
+```
+
+**Response:**
+```json
+{
+  "commit": {
+    "sha": "string"
+  },
+  "ref": {
+    "ref": "string"
+  }
+}
+```
+
+### Pull Request Operations
+
+#### POST /create-pull-request
+Creates a new pull request between branches using GitHub App authentication.
+
+**Request:**
+```json
+{
+  "owner": "string",
+  "repo": "string",
+  "title": "string",
+  "body": "string",
+  "head": "string (source branch)",
+  "base": "string (target branch, default: 'main')"
+}
+```
+
+**Response:**
+```json
+{
+  "id": "integer",
+  "title": "string",
+  "html_url": "string"
+}
+```
+
+### Pull Operations (Information Retrieval)
+
+#### GET /installation-info
+Retrieves GitHub App installation information using GitHub App authentication.
+
+**Response:**
+```json
+{
+  "id": "integer",
+  "account": {
+    "login": "string",
+    "type": "string"
+  }
+}
+```
+
+#### GET /branches
+Retrieves all branches from a repository using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+
+**Response:**
+```json
+[
+  {
+    "name": "string",
+    "commit": {
+      "sha": "string"
+    }
+  }
+]
+```
+
+#### GET /branch
+Retrieves information about a specific branch in a repository using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+- branchName: Name of the branch to retrieve (required)
+
+**Response:**
+```json
+{
+  "name": "string",
+  "commit": {
+    "sha": "string"
+  }
+}
+```
+
+#### GET /repository
+Retrieves information about a specific repository using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+
+**Response:**
+```json
+{
+  "id": "integer",
+  "name": "string",
+  "full_name": "string",
+  "description": "string",
+  "default_branch": "string"
+}
+```
+
+### Repository Content Operations
+
+#### GET /contents
+Retrieves the contents of a repository path using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+- path: Path to the file or directory in the repository (optional, default: "")
+- ref: The name of the commit/branch/tag (optional, default: "main")
+
+**Response:**
+Standard GitHub API response for repository contents.
+
+#### GET /commit-info
+Retrieves information about a specific commit using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+- ref: The commit SHA or branch name (required)
+
+**Response:**
+```json
+{
+  "sha": "string",
+  "commit": {
+    "message": "string"
+  }
+}
+```
+
+#### GET /compare
+Compares two commits in a repository using GitHub App authentication.
+
+**Query Parameters:**
+- owner: Repository owner (required)
+- repo: Repository name (required)
+- base: The base commit (required)
+- head: The head commit (required)
+
+**Response:**
+```json
+{
+  "files": [
+    {
+      "filename": "string",
+      "status": "string",
+      "additions": "integer",
+      "deletions": "integer"
+    }
+  ],
+  "commits": [
+    {
+      "sha": "string",
+      "commit": {
+        "message": "string"
+      }
+    }
+  ]
+}
+```
+
+### Git Operations
+
+#### POST /git-init
+Initializes a Git repository in the specified directory.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "branch": "string (optional, default: 'main')"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string"
+}
+```
+
+#### POST /git-config
+Configures Git user information for the repository.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "email": "string",
+  "name": "string"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string",
+  "email": "string",
+  "name": "string"
+}
+```
+
+#### POST /git-add
+Adds files to the Git staging area.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "files": "string (optional, default: '.')"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string"
+}
+```
+
+#### POST /git-commit
+Commits the staged changes to the repository.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "message": "string"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string"
+}
+```
+
+#### POST /git-remote
+Adds a remote Git repository.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "remoteUrl": "string",
+  "remoteName": "string (optional, default: 'origin')"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string"
+}
+```
+
+#### POST /git-push
+Pushes committed changes to the remote repository.
+
+**Request:**
+```json
+{
+  "directory": "string",
+  "remote": "string (optional, default: 'origin')",
+  "branch": "string (optional, default: 'main')"
+}
+```
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string"
+}
+```
+
+#### GET /git-status
+Gets the current Git status of the repository.
+
+**Query Parameters:**
+- directory: Path to the Git repository directory (required)
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "directory": "string",
+  "status": "array of strings",
+  "hasChanges": "boolean"
+}
+```
+
+### Codebase Generation Operations
+
+#### POST /generate-codebase
+Initiates codebase generation from a template with Claude AI processing.
+
+**Request:**
+```json
+{
+  "projectFolder": "string",
+  "repoName": "string", 
+  "repoDescription": "string (optional)"
+}
+```
+
+**Response:**
+```json
+{
+  "taskId": "string"
+}
+```
+
+#### GET /task-status/{taskId}
+Checks the status of a background codebase generation task.
+
+**Response:**
+```json
+{
+  "step": "string",
+  "message": "string",
+  "completed": "boolean",
+  "summary": "string (when completed)"
+}
+```
+
+#### POST /kill-process/{taskId}
+Terminates the process associated with a codebase generation task.
+
+**Response:**
+```json
+{
+  "success": "boolean",
+  "message": "string",
+  "pid": "integer"
+}
+```
+
+### Health Check
+
+#### GET /
+Health check endpoint to verify the API is running.
+
+**Response:**
+```json
+{
+  "message": "GitHub App for CGP is running!"
+}
+```
+
+## Authentication
+
+- **GitHub App Authentication**: Used for most operations (branches, files, commits, PRs, pull operations)
+- **Personal Access Token**: Used for repository creation and deletion
+
+### [github-app] Excerpt (score=0.360)
+## GitHub App Capability Specification
+
+### Requirement: GitHub App Authentication
+The system SHALL authenticate with GitHub API using JWT tokens and GitHub App credentials for most operations, with Personal Access Token used for repository creation and deletion.
+
+#### Scenario: App Authentication Success
+- **WHEN** the GitHub App needs to authenticate with GitHub API for standard operations
+- **THEN** it generates a JWT token using the private key and app ID, and exchanges it for an installation access token
+
+#### Scenario: Repository Operations Authentication
+- **WHEN** the GitHub App needs to create or delete repositories
+- **THEN** it uses the Personal Access Token from environment variables instead of the GitHub App authentication
+
+### Requirement: Repository Creation and Deletion
+The system SHALL create and delete GitHub repositories via the GitHub API using Personal Access Token authentication.
+
+#### Scenario: Repository Creation Success
+- **WHEN** the app receives a request to create a new repository
+- **THEN** it creates a new public repository with the specified name and description using Personal Access Token
+
+#### Scenario: Repository Deletion Success
+- **WHEN** the app receives a request to delete a repository
+- **THEN** it deletes the repository using Personal Access Token
+
+### Requirement: Branch Creation
+The system SHALL create new branches in GitHub repositories via the GitHub API, with automatic handling for empty repositories.
+
+#### Scenario: Branch Creation Success
+- **WHEN** the app receives a request to create a new branch from an existing branch
+- **THEN** it creates a new branch with the same SHA as the source branch
+
+#### Scenario: Empty Repository Branch Creation
+- **WHEN** the app receives a request to create a new branch in an empty repository
+- **THEN** it first initializes the repository with a README file, then creates the new branch
+
+### Requirement: File Management
+The system SHALL add, update, and manage files in GitHub repositories via the GitHub API.
+
+#### Scenario: File Addition Success
+- **WHEN** the app receives a request to add a file to a repository
+- **THEN** it adds the file to the specified branch with the provided content
+
+#### Scenario: File Update Success
+- **WHEN** the app receives a request to update an existing file
+- **THEN** it updates the file content while maintaining the SHA reference
+
+### Requirement: Commit Operations
+The system SHALL create commits in GitHub repositories via the GitHub API.
+
+#### Scenario: Commit Creation Success
+- **WHEN** the app receives a request to commit changes
+- **THEN** it creates a commit with the specified message and file changes
+
+### Requirement: Push Operations
+The system SHALL push changes to GitHub repositories via the GitHub API.
+
+#### Scenario: Push Success
+- **WHEN** the app commits changes to a branch
+- **THEN** the changes are automatically pushed to the remote repository branch
+
+### Requirement: Pull Request Creation
+The system SHALL create pull requests between branches via the GitHub API.
+
+#### Scenario: Pull Request Creation Success
+- **WHEN** the app receives a request to create a pull request
+- **THEN** it creates a new pull request from source branch to target branch with the specified title and description
+
+### Requirement: Pull Operations
+The system SHALL retrieve information from GitHub repositories via the GitHub API.
+
+#### Scenario: Get Branches Success
+- **WHEN** the app receives a request to retrieve all branches from a repository
+- **THEN** it returns a list of all available branches in the repository
+
+#### Scenario: Get Repository Information Success
+- **WHEN** the app receives a request to retrieve repository information
+- **THEN** it returns details about the repository including name, description, and default branch
+
+#### Scenario: Get Branch Information Success
+- **WHEN** the app receives a request to retrieve specific branch information
+- **THEN** it returns details about the specific branch including commit SHA and protection status
+
+### [github-app-pat-integration] Excerpt (score=0.297)
+## GitHub App and Personal Access Token Integration Specification
+
+### Requirement: Hybrid Authentication Architecture
+The system SHALL use GitHub App authentication for all repository operations except repository creation and deletion, which MUST use Personal Access Token authentication.
+
+#### Scenario: Operation Routing Success
+- **WHEN** the system receives a request for repository creation or deletion
+- **THEN** it routes the request using Personal Access Token authentication
+- **AND** when the system receives other requests (branches, files, commits, PRs), it routes using GitHub App authentication
+
+### Requirement: Authentication Configuration
+The system SHALL properly configure and validate both GitHub App and Personal Access Token credentials from environment variables.
+
+#### Scenario: Credential Validation Success
+- **WHEN** the system initializes
+- **THEN** it verifies that both GITHUB_APP_ID, GITHUB_PRIVATE_KEY_PATH, GITHUB_INSTALLATION_ID, and GITHUB_PERSONAL_ACCESS_TOKEN are available in environment variables
+
+### Requirement: Fallback Authentication
+The system SHALL handle repository operations gracefully when repositories are empty or when source branches don't exist.
+
+#### Scenario: Empty Repository Initialization
+- **WHEN** the system attempts to create a branch in an empty repository
+- **THEN** it automatically initializes the repository with a README file before creating the branch
+
+#### Scenario: Missing Source Branch Handling
+- **WHEN** the system attempts to create a branch from a non-existent source branch
+- **THEN** it attempts to use the repository's default branch as the source
+
+
+
+--- MODEL RESPONSE ---
+```json
+{
+  "files": [
+    {
+      "path": "src/types.ts",
+      "content": "export interface Flight {\n  flightNumber: string;\n  airline: string;\n  departureTime: string; // ISO8601 with timezone\n  arrivalTime: string;   // ISO8601 with timezone\n  departureTerminal?: string;\n  departureGate?: string;\n  status?: 'on-time' | 'delayed' | 'cancelled';\n  remarks?: string;\n}\n\nexport interface Route {\n  fromAirportCode: string;\n  fromCity: string;\n  toAirportCode: string;\n  toCity: string;\n}\n"
+    },
+    {
+      "path": "src/emailTemplate.ts",
+      "content": "import { Flight, Route } from './types';\nimport { format, utcToZonedTime } from 'date-fns-tz';\n\nfunction formatTime(dateString: string, timeZone: string): string {\n  try {\n    const date = new Date(dateString);\n    const zonedDate = utcToZonedTime(date, timeZone);\n    return format(zonedDate, 'HH:mm');\n  } catch {\n    return dateString;\n  }\n}\n\nexport interface EmailContent {\n  subject: string;\n  htmlBody: string;\n  textBody: string;\n}\n\nexport function generateFlightInfoEmail(\n  route: Route,\n  dateISO: string,\n  flights: Flight[],\n  language: 'en' | 'zh' = 'zh'\n): EmailContent {\n  // Format date display\n  const dateDisplay = dateISO;\n  const fromAirport = `${route.fromCity} (${route.fromAirportCode})`;\n  const toAirport = `${route.toCity} (${route.toAirportCode})`;\n\n  // Subject\n  const subject = language === 'zh'\n    ? `今日加拿大航空航班信息 - ${route.fromCity}至${route.toCity}`\n    : `[Daily Flights] ${fromAirport} → ${toAirport} – ${dateISO}`;\n\n  // Prepare flight list strings\n  const flightsTextLines = flights.map(flight => {\n    const depTime = formatTime(flight.departureTime, 'America/Toronto');\n    const arrTime = formatTime(flight.arrivalTime, 'America/New_York');\n    const terminal = flight.departureTerminal ? flight.departureTerminal.replace(/^Terminal\\s*/i, '') : '';\n    const gate = flight.departureGate || '';\n    const status = flight.status ? flight.status.replace(/-/g, ' ') : 'On time';\n    const statusDisplay = flight.status === 'cancelled' ? (language === 'zh' ? '取消' : 'Cancelled') : (language === 'zh' ? (flight.status === 'delayed' ? '延误' : '准点') : status.charAt(0).toUpperCase() + status.slice(1));\n\n    if (language === 'zh') {\n      return `航班号: ${flight.flightNumber}  \n出发时间: ${depTime}  \n到达时间: ${arrTime}  \n航站楼: ${terminal}  登机口: ${gate}  状态: ${statusDisplay}${flight.remarks ? `  备注: ${flight.remarks}` : ''}`;\n    } else {\n      return `- ${flight.flightNumber}  ${flight.airline}   Dep ${depTime} (${route.fromAirportCode})  Arr ${arrTime} (${route.toAirportCode})  Terminal ${terminal}  Gate ${gate}  Status: ${statusDisplay}${flight.remarks ? ` (${flight.remarks})` : ''}`;\n    }\n  });\n\n  // Notes / reminders\n  const notesText = language === 'zh'\n    ? `请至少提前2小时到达机场办理值机和安检手续。\n\n行李政策及退改规则请访问：\nhttps://example.com/air-canada/${route.fromAirportCode.toLowerCase()}-${route.toAirportCode.toLowerCase()}/rules\n\n祝您旅途愉快！`\n    : `Please arrive at the airport at least 2 hours before departure for check-in and security.\n\nFor baggage rules and change/cancellation policy, please visit:\nhttps://example.com/air-canada/${route.fromAirportCode.toLowerCase()}-${route.toAirportCode.toLowerCase()}/rules\n\nSafe travels,\nYour Flight Info Assistant`;\n\n  // Compose text body\n  const textBody = language === 'zh'\n    ? `亲爱的用户，您好！\n\n以下是今天（${dateDisplay}）加拿大航空从${route.fromCity}（${route.fromAirportCode}）飞往${route.toCity}（${route.toAirportCode}）的航班时间：\n\n${flightsTextLines.join('\\n\\n')}\n\n${notesText}`\n    : `Hi there,\n\nHere is your daily flight summary for ${fromAirport} → ${toAirport} on ${dateDisplay}.\n\nFlights:\n${flightsTextLines.join('\\n')}\n\n${notesText}`;\n\n  // Compose HTML body\n  const flightsHtmlRows = flights.map(flight => {\n    const depTime = formatTime(flight.departureTime, 'America/Toronto');\n    const arrTime = formatTime(flight.arrivalTime, 'America/New_York');\n    const terminal = flight.departureTerminal ? flight.departureTerminal.replace(/^Terminal\\s*/i, '') : '';\n    const gate = flight.departureGate || '';\n    const status = flight.status ? flight.status.replace(/-/g, ' ') : 'On time';\n    const statusDisplay = flight.status === 'cancelled' ? (language === 'zh' ? '取消' : 'Cancelled') : (language === 'zh' ? (flight.status === 'delayed' ? '延误' : '准点') : status.charAt(0).toUpperCase() + status.slice(1));\n    const remarks = flight.remarks ? flight.remarks : '';\n\n    return `<tr>\n      <td>${flight.flightNumber}</td>\n      <td>${flight.airline}</td>\n      <td>${depTime} (${route.fromAirportCode})</td>\n      <td>${arrTime} (${route.toAirportCode})</td>\n      <td>${terminal}</td>\n      <td>${gate}</td>\n      <td>${statusDisplay}${remarks ? ` (${remarks})` : ''}</td>\n    </tr>`;\n  }).join('\\n');\n\n  const htmlBody = language === 'zh'\n    ? `<p>亲爱的用户，您好！</p>\n<p>以下是今天（<strong>${dateDisplay}</strong>）加拿大航空从<strong>${route.fromCity}（${route.fromAirportCode}）</strong>飞往<strong>${route.toCity}（${route.toAirportCode}）</strong>的航班时间：</p>\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse;\">\n  <thead>\n    <tr>\n      <th>航班号</th><th>航空公司</th><th>出发时间</th><th>到达时间</th><th>航站楼</th><th>登机口</th><th>状态</th>\n    </tr>\n  </thead>\n  <tbody>\n    ${flightsHtmlRows}\n  </tbody>\n</table>\n<p>请至少提前2小时到达机场办理值机和安检手续。</p>\n<p>行李政策及退改规则请访问：<br/><a href=\"https://example.com/air-canada/${route.fromAirportCode.toLowerCase()}-${route.toAirportCode.toLowerCase()}/rules\">查看完整退改规则</a></p>\n<p>祝您旅途愉快！</p>`\n    : `<p>Hi there,</p>\n<p>Here is your daily flight summary for <strong>${fromAirport} → ${toAirport}</strong> on <strong>${dateDisplay}</strong>.</p>\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" style=\"border-collapse: collapse;\">\n  <thead>\n    <tr>\n      <th>Flight</th><th>Airline</th><th>Departure</th><th>Arrival</th><th>Terminal</th><th>Gate</th><th>Status</th>\n    </tr>\n  </thead>\n  <tbody>\n    ${flightsHtmlRows}\n  </tbody>\n</table>\n<p>Please arrive at the airport at least 2 hours before departure for check-in and security.</p>\n<p>For baggage rules and change/cancellation policy, please visit<br/>\n<a href=\"https://example.com/air-canada/${route.fromAirportCode.toLowerCase()}-${route.toAirportCode.toLowerCase()}/rules\">this page</a>.</p>\n<p>Safe travels,<br/>Your Flight Info Assistant</p>`;\n\n  return { subject, htmlBody, textBody };\n}\n"
+    },
+    {
+      "path": "src/logger.ts",
+      "content": "import pino from 'pino';\n\nconst environment = process.env.NODE_ENV || 'development';\nconst serviceName = process.env.SERVICE_NAME || 'air_canada-api';\n\nexport const logger = pino({\n  level: environment === 'production' ? 'info' : 'debug',\n  base: {\n    service: serviceName,\n    environment,\n  },\n  timestamp: pino.stdTimeFunctions.isoTime,\n  formatters: {\n    level(label) {\n      return { level: label };\n    },\n  },\n});\n\nexport interface LogContext {\n  traceId: string;\n  requestId: string;\n  spanId?: string;\n  userId?: string | null;\n}\n\nexport function logHttpRequest(context: LogContext, method: string, path: string, status: number, durationMs: number) {\n  logger.info({\n    ...context,\n    method,\n    path,\n    status,\n    durationMs,\n    message: 'http_request',\n  });\n}\n\nexport function logError(context: LogContext, error: Error) {\n  const isProd = environment === 'production';\n  logger.error({\n    ...context,\n    message: 'error_handled',\n    error: {\n      name: error.name,\n      message: error.message,\n      stack: isProd ? undefined : error.stack,\n    },\n  });\n}\n"
+    },
+    {
+      "path": "src/middleware/requestLogger.ts",
+      "content": "import { Request, Response, NextFunction } from 'express';\nimport { v4 as uuidv4 } from 'uuid';\nimport { logHttpRequest } from '../logger';\n\nexport function requestLogger(req: Request, res: Response, next: NextFunction) {\n  const start = Date.now();\n  const traceId = req.headers['x-trace-id']?.toString() || uuidv4();\n  const requestId = uuidv4();\n\n  res.on('finish', () => {\n    const durationMs = Date.now() - start;\n    const userId = (req as any).user?.id || null;\n    logHttpRequest({ traceId, requestId, service: process.env.SERVICE_NAME || 'air_canada-api', userId }, req.method, req.path, res.statusCode, durationMs);\n  });\n\n  // Attach IDs to request for downstream use\n  (req as any).traceId = traceId;\n  (req as any).requestId = requestId;\n  next();\n}\n"
+    },
+    {
+      "path": "src/services/flightApiClient.ts",
+      "content": "import axios from 'axios';\nimport { Flight } from '../types';\n\nconst API_ENDPOINT = process.env.FLIGHT_API_ENDPOINT || 'https://api.example.com/flights';\nconst API_TOKEN = process.env.FLIGHT_API_TOKEN || '';\n\nexport interface FlightQueryParams {\n  airline: string;\n  fromAirport: string;\n  toAirport: string;\n  date: string; // YYYY-MM-DD\n}\n\nexport async function fetchFlights(params: FlightQueryParams): Promise<Flight[]> {\n  if (!API_TOKEN) {\n    throw new Error('Flight API token is not configured');\n  }\n\n  const response = await axios.get(API_ENDPOINT, {\n    headers: {\n      Authorization: `Bearer ${API_TOKEN}`,\n    },\n    params: {\n      airline: params.airline,\n      from: params.fromAirport,\n      to: params.toAirport,\n      date: params.date,\n    },\n  });\n\n  // Assume API returns array of flights matching Flight interface\n  return response.data as Flight[];\n}\n"
+    },
+    {
+      "path": "src/index.ts",
+      "content": "import express from 'express';\nimport dotenv from 'dotenv';\nimport { fetchFlights } from './services/flightApiClient';\nimport { generateFlightInfoEmail } from './emailTemplate';\nimport { requestLogger } from './middleware/requestLogger';\nimport { logger } from './logger';\nimport { Route } from './types';\n\ndotenv.config();\n\nconst app = express();\napp.use(express.json());\napp.use(requestLogger);\n\nconst PORT = process.env.PORT || 3000;\n\n// Health check\napp.get('/', (req, res) => {\n  res.json({ message: 'Air Canada Flight Info API is running!' });\n});\n\n// POST /emails/flight-info/generate\n// Generate flight info email draft\napp.post('/emails/flight-info/generate', async (req, res) => {\n  const traceId = (req as any).traceId || '';\n  const requestId = (req as any).requestId || '';\n\n  try {\n    const { route, date, flights, language } = req.body;\n\n    // Validate input\n    if (!route || !date || !flights) {\n      res.status(400).json({ error: 'Missing required fields: route, date, flights' });\n      return;\n    }\n\n    // Validate route fields\n    const requiredRouteFields = ['fromAirportCode', 'fromCity', 'toAirportCode', 'toCity'];\n    for (const field of requiredRouteFields) {\n      if (!route[field]) {\n        res.status(400).json({ error: `Missing route field: ${field}` });\n        return;\n      }\n    }\n\n    // Generate email content\n    const emailContent = generateFlightInfoEmail(route as Route, date, flights, language || 'en');\n\n    res.status(200).json(emailContent);\n  } catch (error: any) {\n    logger.error({ traceId, requestId, message: 'Failed to generate flight info email', error: { message: error.message, stack: error.stack } });\n    res.status(500).json({ error: 'Internal server error' });\n  }\n});\n\n// POST /flights\n// Fetch flights from FlightScheduleAPI with query params\napp.post('/flights', async (req, res) => {\n  const traceId = (req as any).traceId || '';\n  const requestId = (req as any).requestId || '';\n\n  try {\n    const { airline, fromAirport, toAirport, date } = req.body;\n    if (!airline || !fromAirport || !toAirport || !date) {\n      res.status(400).json({ error: 'Missing required query parameters: airline, fromAirport, toAirport, date' });\n      return;\n    }\n\n    const flights = await fetchFlights({ airline, fromAirport, toAirport, date });\n    res.status(200).json({ flights });\n  } catch (error: any) {\n    logger.error({ traceId, requestId, message: 'Failed to fetch flights', error: { message: error.message, stack: error.stack } });\n    res.status(500).json({ error: 'Internal server error' });\n  }\n});\n\napp.listen(PORT, () => {\n  logger.info({ message: `Server started on port ${PORT}` });\n});\n"
+    },
+    {
+      "path": "README.md",
+      "content": "# Air Canada Daily Flight Email Notification Service\n\nThis service automates the generation of daily email drafts containing Air Canada flight schedules from Montreal (YUL) to New York (JFK).\n\n## Features\n\n- Fetch flight data from a Flight Schedule API\n- Generate localized email content in Chinese or English\n- Structured JSON logging with trace and request IDs\n- HTTP API to generate email drafts and fetch flights\n\n## Environment Variables\n\n- `PORT` - HTTP server port (default 3000)\n- `FLIGHT_API_ENDPOINT` - Flight schedule API endpoint URL\n- `FLIGHT_API_TOKEN` - Bearer token for Flight schedule API\n- `SERVICE_NAME` - Service name for logging (default: air_canada-api)\n\n## API Endpoints\n\n### Health Check\n\n`GET /`\n\nReturns service status.\n\n### Generate Flight Info Email\n\n`POST /emails/flight-info/generate`\n\nRequest JSON body:\n```json\n{\n  \"route\": {\n    \"fromAirportCode\": \"YUL\",\n    \"fromCity\": \"Montreal\",\n    \"toAirportCode\": \"JFK\",\n    \"toCity\": \"New York\"\n  },\n  \"date\": \"2024-06-10\",\n  \"flights\": [\n    {\n      \"flightNumber\": \"AC123\",\n      \"airline\": \"Air Canada\",\n      \"departureTime\": \"2024-06-10T08:30:00-04:00\",\n      \"arrivalTime\": \"2024-06-10T10:45:00-04:00\",\n      \"departureTerminal\": \"Terminal 2\",\n      \"departureGate\": \"A12\",\n      \"status\": \"on-time\"\n    }\n  ],\n  \"language\": \"zh\"\n}\n```\n\nResponse JSON:\n```json\n{\n  \"subject\": \"今日加拿大航空航班信息 - 蒙特利尔至纽约\",\n  \"htmlBody\": \"<p>...</p>\",\n  \"textBody\": \"亲爱的用户，您好！...\"\n}\n```\n\n### Fetch Flights\n\n`POST /flights`\n\nRequest JSON body:\n```json\n{\n  \"airline\": \"Air Canada\",\n  \"fromAirport\": \"YUL\",\n  \"toAirport\": \"JFK\",\n  \"date\": \"2024-06-10\"\n}\n```\n\nResponse JSON:\n```json\n{\n  \"flights\": [ ... ]\n}\n```\n\n## Logging\n\nStructured JSON logs are output to stdout with fields including timestamp, level, traceId, requestId, service, method, path, status, and durationMs.\n\n## Scheduling\n\nThis service does not include scheduling itself. Use external schedulers (cron, cloud functions) to call `/flights` and `/emails/flight-info/generate` daily at 08:00 America/Toronto time.\n\n## License\n\nMIT\n"
+    },
+    {
+      "path": "package.json",
+      "content": "{\n  \"name\": \"air_canada\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Daily Air Canada Flight Email Notification Service\",\n  \"main\": \"src/index.ts\",\n  \"scripts\": {\n    \"start\": \"ts-node src/index.ts\",\n    \"build\": \"tsc\",\n    \"lint\": \"eslint . --ext .ts\"\n  },\n  \"dependencies\": {\n    \"axios\": \"^1.4.0\",\n    \"date-fns-tz\": \"^1.3.7\",\n    \"dotenv\": \"^16.3.1\",\n    \"express\": \"^4.18.2\",\n    \"pino\": \"^8.14.0\",\n    \"uuid\": \"^9.0.0\"\n  },\n  \"devDependencies\": {\n    \"@types/express\": \"^4.17.17\",\n    \"@types/node\": \"^20.3.1\",\n    \"@types/uuid\": \"^9.0.2\",\n    \"ts-node\": \"^10.9.1\",\n    \"typescript\": \"^5.1.3\"\n  }\n}\n"
+    },
+    {
+      "path": "tsconfig.json",
+      "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2020\",\n    \"module\": \"CommonJS\",\n    \"rootDir\": \"src\",\n    \"outDir\": \"dist\",\n    \"strict\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"forceConsistentCasingInFileNames\": true\n  },\n  \"include\": [\"src\"]\n}\n"
+    }
+  ]
+}
+```
+
+[WARN] Failed to parse JSON file plan: Unterminated string in JSON at position 13247 (line 29 column 885)
